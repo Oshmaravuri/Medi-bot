@@ -9,6 +9,7 @@ import {
     Platform,
     ScrollView,
     StatusBar,
+    Alert,
 } from 'react-native';
 import { Eye, EyeOff } from 'lucide-react-native';
 
@@ -19,9 +20,55 @@ const BORDER_COLOR = '#E0E0E0';
 const TEXT_COLOR = '#333';
 const LABEL_COLOR = '#888';
 
-export default function AuthScreen({ onSignIn, onSignUp }: { onSignIn: () => void, onSignUp: (name: string) => void }) {
+export default function AuthScreen({ onSignIn, onSignUp }: { onSignIn: () => void, onSignUp: (name: string, email: string, age: string) => void }) {
     const [showPassword, setShowPassword] = useState(false);
     const [name, setName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [age, setAge] = useState('');
+
+    const validateEmail = (email: string) => {
+        const re = /\S+@\S+\.\S+/;
+        return re.test(email);
+    };
+
+    const handleSignUp = () => {
+        if (!name.trim() || !email.trim() || !password.trim() || !age.trim()) {
+            Alert.alert('Error', 'Please fill in all details');
+            return;
+        }
+
+        if (!validateEmail(email)) {
+            Alert.alert('Error', 'Please enter a valid email address');
+            return;
+        }
+
+        if (password.length < 6) {
+            Alert.alert('Error', 'Password must be at least 6 characters');
+            return;
+        }
+
+        const ageNum = parseInt(age);
+        if (isNaN(ageNum) || ageNum <= 0) {
+            Alert.alert('Error', 'Please enter a valid age');
+            return;
+        }
+
+        onSignUp(name, email, age);
+    };
+
+    const handleSignIn = () => {
+        // Since we are simulating, we just navigate to home if fields are not empty
+        if (!email.trim() || !password.trim()) {
+            Alert.alert('Error', 'Please enter email and password');
+            return;
+        }
+        if (!validateEmail(email)) {
+            Alert.alert('Error', 'Please enter a valid email address');
+            return;
+        }
+        onSignIn();
+    };
 
     return (
         <KeyboardAvoidingView
@@ -62,6 +109,8 @@ export default function AuthScreen({ onSignIn, onSignUp }: { onSignIn: () => voi
                             placeholderTextColor="#AAA"
                             keyboardType="email-address"
                             autoCapitalize="none"
+                            value={email}
+                            onChangeText={setEmail}
                         />
                     </View>
 
@@ -76,6 +125,8 @@ export default function AuthScreen({ onSignIn, onSignUp }: { onSignIn: () => voi
                                 placeholder="••••••••"
                                 placeholderTextColor="#AAA"
                                 secureTextEntry={!showPassword}
+                                value={password}
+                                onChangeText={setPassword}
                             />
                             <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
                                 {showPassword ? <Eye size={24} color={BLUE} /> : <EyeOff size={24} color={BLUE} />}
@@ -93,18 +144,20 @@ export default function AuthScreen({ onSignIn, onSignUp }: { onSignIn: () => voi
                             placeholder="29"
                             placeholderTextColor="#AAA"
                             keyboardType="numeric"
+                            value={age}
+                            onChangeText={setAge}
                         />
                     </View>
 
                     {/* Sign Up Button */}
-                    <TouchableOpacity style={styles.signUpBtn} onPress={() => onSignUp(name)}>
+                    <TouchableOpacity style={styles.signUpBtn} onPress={handleSignUp}>
                         <Text style={styles.signUpText}>Sign Up</Text>
                     </TouchableOpacity>
 
                     {/* Sign In Link */}
                     <View style={styles.row}>
                         <Text style={styles.footerText}>Already have an account? </Text>
-                        <TouchableOpacity onPress={onSignIn}>
+                        <TouchableOpacity onPress={handleSignIn}>
                             <Text style={styles.signInLink}>Sign In</Text>
                         </TouchableOpacity>
                     </View>

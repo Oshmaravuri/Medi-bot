@@ -10,6 +10,7 @@ import {
     Dimensions,
     StatusBar,
     ScrollView,
+    Alert,
 } from 'react-native';
 import { Check } from 'lucide-react-native';
 
@@ -61,6 +62,14 @@ export default function OtpScreen({ onConfirm }: { onConfirm: () => void }) {
         if (value && index < 3) {
             inputs.current[index + 1].focus();
         }
+    };
+
+    const handleConfirm = () => {
+        if (otp.some(digit => digit === '')) {
+            Alert.alert('Error', 'Please enter all digits of the OTP');
+            return;
+        }
+        onConfirm();
     };
 
     const handleKeyPress = (e: any, index: number) => {
@@ -120,7 +129,7 @@ export default function OtpScreen({ onConfirm }: { onConfirm: () => void }) {
                     </View>
 
                     {/* Confirm Button */}
-                    <TouchableOpacity style={styles.confirmBtn} onPress={onConfirm}>
+                    <TouchableOpacity style={styles.confirmBtn} onPress={handleConfirm}>
                         <Text style={styles.confirmText}>Confirm</Text>
                     </TouchableOpacity>
 

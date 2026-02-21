@@ -50,6 +50,7 @@ export default function HomeScreen({
     onNavigateToNotifications?: () => void;
     onNavigateToStreak?: () => void;
     onNavigateToProfile?: () => void;
+    onAddRecord?: (type: 'prescription' | 'blood_report', uri: string) => void;
 }) {
     const [isUploadModalVisible, setUploadModalVisible] = useState(false);
 
@@ -66,9 +67,10 @@ export default function HomeScreen({
             Alert.alert('Error', result.errorMessage || 'Unknown error');
             return;
         }
-        if (result.assets && result.assets.length > 0) {
+        if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Camera Photo:', result.assets[0].uri);
-            // Future: Navigate to review screen with this image
+            onAddRecord?.('prescription', result.assets[0].uri);
+            Alert.alert('Success', 'Prescription uploaded successfully!');
         }
     };
 
@@ -85,9 +87,10 @@ export default function HomeScreen({
             Alert.alert('Error', result.errorMessage || 'Unknown error');
             return;
         }
-        if (result.assets && result.assets.length > 0) {
+        if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Gallery Photo:', result.assets[0].uri);
-            // Future: Navigate to review screen with this image
+            onAddRecord?.('prescription', result.assets[0].uri);
+            Alert.alert('Success', 'Prescription uploaded successfully!');
         }
     };
 
@@ -104,9 +107,10 @@ export default function HomeScreen({
             Alert.alert('Error', result.errorMessage || 'Unknown error');
             return;
         }
-        if (result.assets && result.assets.length > 0) {
+        if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Selected File:', result.assets[0].uri);
-            // Future: Navigate to review screen with this file
+            onAddRecord?.('prescription', result.assets[0].uri);
+            Alert.alert('Success', 'Prescription uploaded successfully!');
         }
     };
 
@@ -189,7 +193,7 @@ export default function HomeScreen({
                     </TouchableOpacity>
 
                     {/* Blood Test Analysis */}
-                    <TouchableOpacity style={styles.gridCard}>
+                    <TouchableOpacity style={styles.gridCard} onPress={() => setUploadModalVisible(true)}>
                         <View style={styles.cardHeader}>
                             <View style={styles.iconCircle}>
                                 <Droplet size={24} color={BLUE} />

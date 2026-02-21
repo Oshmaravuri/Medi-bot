@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, memo } from 'react';
 import {
     View,
     Text,
@@ -14,30 +14,7 @@ const { width: SCREEN_W, height: SCREEN_H } = Dimensions.get('window');
 const BLUE = '#1A9AE8';
 const WHITE = '#FFFFFF';
 
-/* ──────────────────────────── Data ──────────────────────────── */
-const slides = [
-    {
-        key: '1',
-        title: 'Scan & Organize',
-        description:
-            'Easily scan your prescriptions and blood test reports using your camera',
-        Illustration: ScanIllustration,
-    },
-    {
-        key: '2',
-        title: 'Track and Get Reminded',
-        description:
-            'Set medication reminders and track your adherence with streak tracking',
-        Illustration: TrackIllustration,
-    },
-    {
-        key: '3',
-        title: 'Instant Results',
-        description:
-            'Get immediate analysis of your prescriptions and reports based on AI',
-        Illustration: ResultsIllustration,
-    },
-];
+
 
 /* ──────────────────────────── Main Component ──────────────────────────── */
 interface Props {
@@ -55,7 +32,9 @@ export default function OnboardingScreen({ onDone }: Props) {
 
     const handleNext = () => {
         if (currentIndex < slides.length - 1) {
-            goTo(currentIndex + 1);
+            const nextIndex = currentIndex + 1;
+            flatRef.current?.scrollToIndex({ index: nextIndex, animated: true });
+            setCurrentIndex(nextIndex);
         } else {
             onDone();
         }
@@ -157,7 +136,7 @@ function SlideItem({
 /* ──────────────────────── Illustrations ──────────────────────── */
 
 /** Slide 1 – Scan & Organize: phone + document + heart */
-function ScanIllustration() {
+const ScanIllustration = memo(function ScanIllustration() {
     return (
         <View style={ill.root}>
             {/* Soft Glow Background */}
@@ -194,10 +173,10 @@ function ScanIllustration() {
             </View>
         </View>
     );
-}
+});
 
 /** Slide 2 – Track and Get Reminded: calendar + person sitting */
-function TrackIllustration() {
+const TrackIllustration = memo(function TrackIllustration() {
     return (
         <View style={ill.root}>
             <View style={ill.glow} />
@@ -232,10 +211,10 @@ function TrackIllustration() {
             </View>
         </View>
     );
-}
+});
 
 /** Slide 3 – Instant Results: report + magnifier + person */
-function ResultsIllustration() {
+const ResultsIllustration = memo(function ResultsIllustration() {
     return (
         <View style={ill.root}>
             <View style={ill.glow} />
@@ -270,7 +249,32 @@ function ResultsIllustration() {
             </View>
         </View>
     );
-}
+});
+
+/* ──────────────────────────── Data ──────────────────────────── */
+const slides = [
+    {
+        key: '1',
+        title: 'Scan & Organize',
+        description:
+            'Easily scan your prescriptions and blood test reports using your camera',
+        Illustration: ScanIllustration,
+    },
+    {
+        key: '2',
+        title: 'Track and Get Reminded',
+        description:
+            'Set medication reminders and track your adherence with streak tracking',
+        Illustration: TrackIllustration,
+    },
+    {
+        key: '3',
+        title: 'Instant Results',
+        description:
+            'Get immediate analysis of your prescriptions and reports based on AI',
+        Illustration: ResultsIllustration,
+    },
+];
 
 /* ──────────────────────────── Styles ──────────────────────────── */
 const styles = StyleSheet.create({

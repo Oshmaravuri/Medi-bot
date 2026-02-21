@@ -1,4 +1,4 @@
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { StatusBar, StyleSheet, useColorScheme, View, InteractionManager } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import React, { useEffect, useState } from 'react';
 import SplashScreen from './screens/SplashScreen';
@@ -10,15 +10,49 @@ import BmiScreen from './screens/BmiScreen';
 import NotificationScreen from './screens/NotificationScreen';
 import DailyStreakScreen from './screens/DailyStreakScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import PersonalInformationScreen from './screens/PersonalInformationScreen';
+import MyRecordsScreen from './screens/MyRecordsScreen';
 
 type Screen = 'splash' | 'onboarding' | 'auth' | 'otp' | 'main';
-type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile';
+type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile' | 'personal_info' | 'my_records';
+
+export interface MedicalRecord {
+  id: string;
+  type: 'prescription' | 'blood_report';
+  patientName: string;
+  date: string;
+  imageUri: string;
+}
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const [screen, setScreen] = useState<Screen>('splash');
   const [inner, setInner] = useState<InnerScreen>('home');
   const [userName, setUserName] = useState('Maya');
+  const [userEmail, setUserEmail] = useState('maya@gmail.com');
+  const [userAge, setUserAge] = useState('29');
+
+  // Emergency Contact State
+  const [emergencyName, setEmergencyName] = useState('');
+  const [emergencyRelationship, setEmergencyRelationship] = useState('');
+  const [emergencyEmail, setEmergencyEmail] = useState('');
+
+  const [records, setRecords] = useState<MedicalRecord[]>([]);
+
+  const onAddRecord = (type: 'prescription' | 'blood_report', imageUri: string) => {
+    const newRecord: MedicalRecord = {
+      id: Date.now().toString(),
+      type,
+      patientName: `${userName} (You)`,
+      date: new Date().toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }),
+      imageUri,
+    };
+    setRecords(prev => [newRecord, ...prev]);
+  };
 
   useEffect(() => {
     // Show splash for 3 seconds, then move to onboarding
@@ -29,13 +63,25 @@ function App() {
   // Helper to render the appropriate content based on screen state
   const renderContent = () => {
     if (screen === 'splash') return <SplashScreen />;
-    if (screen === 'onboarding') return <OnboardingScreen onDone={() => setScreen('auth')} />;
+    if (screen === 'onboarding') {
+      return (
+        <OnboardingScreen
+          onDone={() => {
+            InteractionManager.runAfterInteractions(() => {
+              setScreen('auth');
+            });
+          }}
+        />
+      );
+    }
     if (screen === 'auth') {
       return (
         <AuthScreen
           onSignIn={() => setScreen('main')}
-          onSignUp={(name) => {
+          onSignUp={(name, email, age) => {
             if (name) setUserName(name);
+            if (email) setUserEmail(email);
+            if (age) setUserAge(age);
             setScreen('otp');
           }}
         />
@@ -53,10 +99,67 @@ function App() {
         return (
           <ProfileScreen
             userName={userName}
+            emergencyName={emergencyName}
+            emergencyRelationship={emergencyRelationship}
+            emergencyEmail={emergencyEmail}
             onBack={() => setInner('home')}
             onNavigateToHome={() => setInner('home')}
             onNavigateToStreak={() => setInner('streak')}
             onNavigateToNotifications={() => setInner('notifications')}
+            onNavigateToPersonalInfo={() => setInner('personal_info')}
+            onSaveEmergency={(name, rel, email) => {
+              setEmergencyName(name);
+              setEmergencyRelationship(rel);
+              setEmergencyEmail(email);
+            }}
+            onLogout={() => {
+              setScreen('auth');
+              setInner('home');
+              setUserName('Maya');
+              setUserEmail('maya@gmail.com');
+              setUserAge('29');
+              setEmergencyName('');
+              setEmergencyRelationship('');
+              setEmergencyEmail('');
+            }}
+            onDeleteAccount={() => {
+              setScreen('auth');
+              setInner('home');
+              setUserName('Maya');
+              setUserEmail('maya@gmail.com');
+              setUserAge('29');
+              setEmergencyName('');
+              setEmergencyRelationship('');
+              setEmergencyEmail('');
+              setRecords([]);
+            }}
+            onNavigateToRecords={() => setInner('my_records')}
+          />
+        );
+      }
+
+      if (inner === 'my_records') {
+        return (
+          <MyRecordsScreen
+            records={records}
+            onBack={() => setInner('profile')}
+          />
+        );
+      }
+
+      if (inner === 'personal_info') {
+        return (
+          <PersonalInformationScreen
+            userName={userName}
+            userEmail={userEmail}
+            userAge={userAge}
+            onBack={() => setInner('profile')}
+            onSave={(name: string, email: string, age: string) => {
+              setUserName(name);
+              setUserEmail(email);
+              setUserAge(age);
+              setInner('profile');
+            }}
           />
         );
       }
@@ -68,6 +171,7 @@ function App() {
           onNavigateToNotifications={() => setInner('notifications')}
           onNavigateToStreak={() => setInner('streak')}
           onNavigateToProfile={() => setInner('profile')}
+          onAddRecord={onAddRecord}
         />
       );
     }
