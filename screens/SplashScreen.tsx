@@ -71,7 +71,7 @@ function MediBotLogo() {
         {/* Junction tube */}
         <View style={logo.yTube} />
 
-        {/* The main loop that enters the person */}
+        {/* The main loop that curves under the person */}
         <View style={logo.mainLoop} />
       </View>
 
@@ -79,10 +79,10 @@ function MediBotLogo() {
       <View style={logo.personRoot}>
         {/* Head */}
         <View style={logo.personHead} />
-        {/* Body with the stethoscope integrated into it */}
+        {/* Body */}
         <View style={logo.personBody}>
-          {/* Stethoscope chest piece (circular) on the body */}
-          <View style={logo.stethEntryTube} />
+          {/* Stethoscope chest piece integrated from below - curving upwards */}
+          <View style={logo.stethEntryCurve} />
           <View style={logo.chestPieceOuter}>
             <View style={logo.chestPieceInner} />
           </View>
@@ -96,7 +96,7 @@ function MediBotLogo() {
 
 const BLUE = '#1A9AE8';
 const WHITE = '#FFFFFF';
-const LOGO_SIZE = 140;
+const LOGO_SIZE = 150;
 
 const styles = StyleSheet.create({
   container: {
@@ -109,8 +109,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   appName: {
-    marginTop: 15,
-    fontSize: 52,
+    marginTop: 30,
+    fontSize: 54,
     fontWeight: '700',
     color: WHITE,
     letterSpacing: -0.5,
@@ -122,112 +122,116 @@ const logo = StyleSheet.create({
     width: LOGO_SIZE,
     height: LOGO_SIZE,
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'center',
-    position: 'relative',
+    paddingBottom: 25,
   },
 
   /* ── Stethoscope ── */
   stethRoot: {
-    width: 65,
-    height: 100,
+    width: 60,
+    height: 110,
     alignItems: 'center',
     justifyContent: 'flex-start',
-    marginRight: -12,
+    marginRight: -10,
     zIndex: 2,
   },
   hooksWrap: {
-    width: 54,
-    height: 34,
+    width: 46,
+    height: 28,
     flexDirection: 'row',
     justifyContent: 'space-between',
     position: 'relative',
   },
   earpieceNode: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
     backgroundColor: WHITE,
   },
   hooksArc: {
     position: 'absolute',
-    top: 6,
+    top: 5,
     left: 4,
-    width: 46,
-    height: 34,
-    borderWidth: 5,
+    width: 38,
+    height: 28,
+    borderWidth: 6,
     borderColor: WHITE,
     borderTopWidth: 0,
-    borderBottomLeftRadius: 23,
-    borderBottomRightRadius: 23,
+    borderBottomLeftRadius: 19,
+    borderBottomRightRadius: 19,
   },
   yTube: {
-    width: 5,
-    height: 12,
+    width: 6,
+    height: 14,
     backgroundColor: WHITE,
-    marginTop: 6,
+    marginTop: 4,
   },
   mainLoop: {
-    width: 60,
-    height: 50,
-    borderWidth: 5,
+    width: 85,
+    height: 65,
+    borderWidth: 6,
     borderColor: WHITE,
     borderTopWidth: 0,
-    borderLeftWidth: 0,
-    borderBottomRightRadius: 32,
+    borderLeftWidth: 6,
+    borderBottomLeftRadius: 40,
+    borderBottomRightRadius: 40,
     marginTop: -5,
-    marginLeft: -40, // curves into the person's side
+    marginLeft: 15, // Extend towards person
   },
 
   /* ── Person ── */
   personRoot: {
-    width: 70,
-    height: 110,
+    width: 80,
+    height: 120,
     alignItems: 'center',
-    justifyContent: 'flex-start',
+    justifyContent: 'flex-end',
   },
   personHead: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: WHITE,
     marginBottom: 8,
   },
   personBody: {
-    width: 58,
-    height: 64,
+    width: 60,
+    height: 60,
     backgroundColor: WHITE,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
     position: 'relative',
     overflow: 'hidden',
   },
-  stethEntryTube: {
+  stethEntryCurve: {
     position: 'absolute',
-    top: 18,
-    right: 14,
-    width: 5,
-    height: 25,
-    backgroundColor: BLUE,
-    borderRadius: 2,
+    bottom: -15,
+    right: 18,
+    width: 30,
+    height: 50,
+    borderWidth: 6,
+    borderColor: BLUE,
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
+    borderBottomRightRadius: 15,
   },
   chestPieceOuter: {
     position: 'absolute',
-    top: 38,
-    right: 9,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    bottom: 24,
+    right: 15,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: BLUE,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chestPieceInner: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
     backgroundColor: WHITE,
   },
 });

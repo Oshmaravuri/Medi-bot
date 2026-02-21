@@ -12,9 +12,10 @@ import DailyStreakScreen from './screens/DailyStreakScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import PersonalInformationScreen from './screens/PersonalInformationScreen';
 import MyRecordsScreen from './screens/MyRecordsScreen';
+import ChatScreen from './screens/ChatScreen';
 
 type Screen = 'splash' | 'onboarding' | 'auth' | 'otp' | 'main';
-type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile' | 'personal_info' | 'my_records';
+type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile' | 'personal_info' | 'my_records' | 'chat';
 
 export interface MedicalRecord {
   id: string;
@@ -164,6 +165,14 @@ function App() {
         );
       }
 
+      if (inner === 'chat') {
+        return (
+          <ChatScreen
+            onBack={() => setInner('home')}
+          />
+        );
+      }
+
       return (
         <HomeScreen
           userName={userName}
@@ -171,6 +180,7 @@ function App() {
           onNavigateToNotifications={() => setInner('notifications')}
           onNavigateToStreak={() => setInner('streak')}
           onNavigateToProfile={() => setInner('profile')}
+          onNavigateToChat={() => setInner('chat')}
           onAddRecord={onAddRecord}
         />
       );

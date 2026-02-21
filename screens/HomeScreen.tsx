@@ -44,12 +44,15 @@ export default function HomeScreen({
     onNavigateToNotifications,
     onNavigateToStreak,
     onNavigateToProfile,
+    onNavigateToChat,
+    onAddRecord,
 }: {
     userName?: string;
     onNavigateToBmi?: () => void;
     onNavigateToNotifications?: () => void;
     onNavigateToStreak?: () => void;
     onNavigateToProfile?: () => void;
+    onNavigateToChat?: () => void;
     onAddRecord?: (type: 'prescription' | 'blood_report', uri: string) => void;
 }) {
     const [isUploadModalVisible, setUploadModalVisible] = useState(false);
@@ -224,8 +227,11 @@ export default function HomeScreen({
             </ScrollView>
 
             {/* Chat Floating Button */}
-            <TouchableOpacity style={styles.chatFab}>
-                <MessageSquare size={30} color={WHITE} fill={WHITE} />
+            <TouchableOpacity
+                style={styles.chatFab}
+                onPress={onNavigateToChat}
+            >
+                <MessageSquare size={24} color={WHITE} />
             </TouchableOpacity>
 
             {/* Bottom Navigation */}
@@ -317,11 +323,11 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     header: {
-        height: 180,
+        height: 150,
         backgroundColor: BLUE,
         borderBottomLeftRadius: 30,
         borderBottomRightRadius: 30,
-        paddingTop: 50,
+        paddingTop: 45,
         paddingHorizontal: 20,
         overflow: 'hidden',
     },
@@ -387,46 +393,46 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     scanCard: {
-        marginTop: -30,
+        marginTop: -25,
         marginHorizontal: 20,
         backgroundColor: WHITE,
         borderRadius: 20,
-        padding: 20,
+        padding: 15,
         flexDirection: 'row',
         borderWidth: 1,
         borderColor: '#E3F2FD',
         shadowColor: BLUE,
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.1,
-        shadowRadius: 20,
-        elevation: 10,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.08,
+        shadowRadius: 15,
+        elevation: 8,
     },
     scanCardText: {
         flex: 1.2,
     },
     scanCardTitle: {
-        fontSize: 20,
+        fontSize: 18,
         fontWeight: '800',
         color: TEXT_DARK,
-        marginBottom: 8,
+        marginBottom: 6,
     },
     scanCardSub: {
-        fontSize: 14,
+        fontSize: 13,
         color: TEXT_MUTED,
-        lineHeight: 20,
-        marginBottom: 20,
+        lineHeight: 18,
+        marginBottom: 15,
     },
     scanBtn: {
         backgroundColor: BLUE,
-        paddingVertical: 12,
-        paddingHorizontal: 20,
+        paddingVertical: 10,
+        paddingHorizontal: 18,
         borderRadius: 12,
         alignSelf: 'flex-start',
     },
     scanBtnText: {
         color: WHITE,
         fontWeight: '700',
-        fontSize: 14,
+        fontSize: 13,
     },
     scanCardIllustration: {
         flex: 0.8,
@@ -470,8 +476,8 @@ const styles = StyleSheet.create({
         width: (SCREEN_W - 55) / 2,
         backgroundColor: WHITE,
         borderRadius: 20,
-        padding: 16,
-        minHeight: 160,
+        padding: 14,
+        minHeight: 140,
         justifyContent: 'space-between',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 4 },
@@ -495,60 +501,60 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     cardTitle: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '700',
         color: TEXT_DARK,
-        lineHeight: 22,
+        lineHeight: 20,
     },
     cardTitleWhite: {
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '700',
         color: WHITE,
-        lineHeight: 22,
+        lineHeight: 20,
     },
     cardArrowWrap: {
         alignSelf: 'flex-end',
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+        width: 30,
+        height: 30,
+        borderRadius: 15,
         backgroundColor: '#F0F4F8',
         justifyContent: 'center',
         alignItems: 'center',
     },
     cardArrowWrapWhite: {
         alignSelf: 'flex-end',
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+        width: 30,
+        height: 30,
+        borderRadius: 15,
         backgroundColor: 'rgba(255,255,255,0.2)',
         justifyContent: 'center',
         alignItems: 'center',
     },
     cardArrow: {
-        fontSize: 18,
+        fontSize: 16,
         color: WHITE,
         fontWeight: 'bold',
     },
     cardArrowBlue: {
-        fontSize: 18,
+        fontSize: 16,
         color: BLUE,
         fontWeight: 'bold',
     },
     chatFab: {
         position: 'absolute',
-        bottom: 100,
+        bottom: 90,
         right: 20,
-        width: 60,
-        height: 60,
-        borderRadius: 30,
+        width: 50,
+        height: 50,
+        borderRadius: 25,
         backgroundColor: BLUE,
         justifyContent: 'center',
         alignItems: 'center',
         shadowColor: BLUE,
-        shadowOffset: { width: 0, height: 10 },
-        shadowOpacity: 0.3,
-        shadowRadius: 15,
-        elevation: 10,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.2,
+        shadowRadius: 10,
+        elevation: 8,
     },
     bottomNavContainer: {
         position: 'absolute',
