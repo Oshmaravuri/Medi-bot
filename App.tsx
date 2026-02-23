@@ -13,9 +13,10 @@ import ProfileScreen from './screens/ProfileScreen';
 import PersonalInformationScreen from './screens/PersonalInformationScreen';
 import MyRecordsScreen from './screens/MyRecordsScreen';
 import ChatScreen from './screens/ChatScreen';
+import BloodTestResultsScreen from './screens/BloodTestResultsScreen';
 
 type Screen = 'splash' | 'onboarding' | 'auth' | 'otp' | 'main';
-type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile' | 'personal_info' | 'my_records' | 'chat';
+type InnerScreen = 'home' | 'bmi' | 'notifications' | 'streak' | 'profile' | 'personal_info' | 'my_records' | 'chat' | 'blood_results';
 
 export interface MedicalRecord {
   id: string;
@@ -39,6 +40,7 @@ function App() {
   const [emergencyEmail, setEmergencyEmail] = useState('');
 
   const [records, setRecords] = useState<MedicalRecord[]>([]);
+  const [hasBloodResults, setHasBloodResults] = useState(false);
 
   const onAddRecord = (type: 'prescription' | 'blood_report', imageUri: string) => {
     const newRecord: MedicalRecord = {
@@ -165,6 +167,15 @@ function App() {
         );
       }
 
+      if (inner === 'blood_results') {
+        return (
+          <BloodTestResultsScreen
+            onBack={() => setInner('home')}
+            hasResults={hasBloodResults}
+          />
+        );
+      }
+
       if (inner === 'chat') {
         return (
           <ChatScreen
@@ -181,6 +192,8 @@ function App() {
           onNavigateToStreak={() => setInner('streak')}
           onNavigateToProfile={() => setInner('profile')}
           onNavigateToChat={() => setInner('chat')}
+          onNavigateToBloodResults={() => setInner('blood_results')}
+          onAnalysisComplete={() => setHasBloodResults(true)}
           onAddRecord={onAddRecord}
         />
       );

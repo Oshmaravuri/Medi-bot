@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
     View,
     Text,
@@ -12,6 +12,7 @@ import {
     Alert,
 } from 'react-native';
 import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+// Document picker removed due to build incompatibility; using image picker for file selection
 import {
     User,
     Flame,
@@ -26,7 +27,8 @@ import {
     TestTube2,
     Camera,
     Image as ImageIcon,
-    Folder
+    Folder,
+    CheckCircle2
 } from 'lucide-react-native';
 
 const { width: SCREEN_W } = Dimensions.get('window');
@@ -38,24 +40,65 @@ const BG_COLOR = '#F8F9FA';
 const TEXT_DARK = '#000000';
 const TEXT_MUTED = '#888888';
 
-export default function HomeScreen({
-    userName = 'Maya',
-    onNavigateToBmi,
-    onNavigateToNotifications,
-    onNavigateToStreak,
-    onNavigateToProfile,
-    onNavigateToChat,
-    onAddRecord,
-}: {
+export default function HomeScreen(props: {
     userName?: string;
     onNavigateToBmi?: () => void;
     onNavigateToNotifications?: () => void;
     onNavigateToStreak?: () => void;
     onNavigateToProfile?: () => void;
     onNavigateToChat?: () => void;
+    onNavigateToBloodResults?: () => void;
+    onAnalysisComplete?: () => void;
     onAddRecord?: (type: 'prescription' | 'blood_report', uri: string) => void;
 }) {
+    const {
+        userName = 'Maya',
+        onNavigateToBmi,
+        onNavigateToNotifications,
+        onNavigateToStreak,
+        onNavigateToProfile,
+        onNavigateToChat,
+        onNavigateToBloodResults,
+        onAnalysisComplete,
+        onAddRecord,
+    } = props;
     const [isUploadModalVisible, setUploadModalVisible] = useState(false);
+    const [isAnalyzingModalVisible, setAnalyzingModalVisible] = useState(false);
+    const [showNotification, setShowNotification] = useState(false);
+    const analysisTimerRef = useRef<any>(null);
+
+    // Auto-dismiss notification after 4 seconds
+    useEffect(() => {
+        if (showNotification) {
+            const timer = setTimeout(() => {
+                setShowNotification(false);
+            }, 4000);
+            return () => clearTimeout(timer);
+        }
+    }, [showNotification]);
+
+    // Cleanup timer on unmount
+    useEffect(() => {
+        return () => {
+            if (analysisTimerRef.current) {
+                clearTimeout(analysisTimerRef.current);
+            }
+        };
+    }, []);
+
+    const startAnalysisSimulation = () => {
+        setAnalyzingModalVisible(true);
+
+        // Simulation logic
+        if (analysisTimerRef.current) clearTimeout(analysisTimerRef.current);
+
+        analysisTimerRef.current = setTimeout(() => {
+            setAnalyzingModalVisible(false);
+            setShowNotification(true);
+            onAnalysisComplete?.();
+            analysisTimerRef.current = null;
+        }, 5000);
+    };
 
     const handleCamera = async () => {
         setUploadModalVisible(false);
@@ -73,7 +116,7 @@ export default function HomeScreen({
         if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Camera Photo:', result.assets[0].uri);
             onAddRecord?.('prescription', result.assets[0].uri);
-            Alert.alert('Success', 'Prescription uploaded successfully!');
+            startAnalysisSimulation();
         }
     };
 
@@ -93,7 +136,7 @@ export default function HomeScreen({
         if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Gallery Photo:', result.assets[0].uri);
             onAddRecord?.('prescription', result.assets[0].uri);
-            Alert.alert('Success', 'Prescription uploaded successfully!');
+            startAnalysisSimulation();
         }
     };
 
@@ -113,7 +156,7 @@ export default function HomeScreen({
         if (result.assets && result.assets.length > 0 && result.assets[0].uri) {
             console.log('Selected File:', result.assets[0].uri);
             onAddRecord?.('prescription', result.assets[0].uri);
-            Alert.alert('Success', 'Prescription uploaded successfully!');
+            startAnalysisSimulation();
         }
     };
 
@@ -249,7 +292,7 @@ export default function HomeScreen({
                     {/* Centered Camera Button */}
                     <View style={styles.navCenterSpace} />
 
-                    <TouchableOpacity style={styles.navItem}>
+                    <TouchableOpacity style={styles.navItem} onPress={onNavigateToBloodResults}>
                         <TestTube2 size={24} color="#BDC3C7" />
                         <Text style={styles.navText}>Blood</Text>
                     </TouchableOpacity>
@@ -271,33 +314,33 @@ export default function HomeScreen({
             <Modal
                 visible={isUploadModalVisible}
                 transparent={true}
-                animationType="slide"
+                animationType="fade"
                 onRequestClose={() => setUploadModalVisible(false)}
             >
                 <TouchableWithoutFeedback onPress={() => setUploadModalVisible(false)}>
                     <View style={modalStyles.backdrop}>
                         <TouchableWithoutFeedback>
                             <View style={modalStyles.content}>
-                                <Text style={modalStyles.title}>How would you like to add your prescription?</Text>
+                                <Text style={modalStyles.title}>Upload Blood Test Report for Analysis</Text>
 
-                                <View style={modalStyles.optionsRow}>
+                                <View style={modalStyles.cardsContainer}>
                                     <TouchableOpacity style={modalStyles.optionCard} onPress={handleCamera}>
                                         <View style={modalStyles.iconCircle}>
-                                            <Camera size={30} color={BLUE} />
+                                            <Camera size={28} color={BLUE} />
                                         </View>
                                         <Text style={modalStyles.optionText}>Camera</Text>
                                     </TouchableOpacity>
 
                                     <TouchableOpacity style={modalStyles.optionCard} onPress={handleGallery}>
                                         <View style={modalStyles.iconCircle}>
-                                            <ImageIcon size={30} color={BLUE} />
+                                            <ImageIcon size={28} color={BLUE} />
                                         </View>
                                         <Text style={modalStyles.optionText}>Gallery</Text>
                                     </TouchableOpacity>
 
                                     <TouchableOpacity style={modalStyles.optionCard} onPress={handleFiles}>
                                         <View style={modalStyles.iconCircle}>
-                                            <Folder size={30} color={BLUE} />
+                                            <Folder size={28} color={BLUE} />
                                         </View>
                                         <Text style={modalStyles.optionText}>Files</Text>
                                     </TouchableOpacity>
@@ -307,6 +350,67 @@ export default function HomeScreen({
                     </View>
                 </TouchableWithoutFeedback>
             </Modal>
+
+            {/* Analysing Loading Modal */}
+            <Modal
+                visible={isAnalyzingModalVisible}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setAnalyzingModalVisible(false)}
+            >
+                <View style={analysisStyles.backdrop}>
+                    <View style={analysisStyles.dialog}>
+                        {/* Circular Progress Container */}
+                        <View style={analysisStyles.progressContainer}>
+                            <View style={analysisStyles.outerCircle}>
+                                <View style={analysisStyles.progressStroke} />
+                                <View style={analysisStyles.innerCircle}>
+                                    <Droplet size={32} color={BLUE} fill={BLUE} />
+                                </View>
+                            </View>
+                        </View>
+
+                        <Text style={analysisStyles.title}>Analysing blood report...</Text>
+                        <Text style={analysisStyles.subtitle}>This may take a few seconds</Text>
+
+                        <TouchableOpacity
+                            style={analysisStyles.continueBtn}
+                            onPress={() => setAnalyzingModalVisible(false)}
+                        >
+                            <Text style={analysisStyles.continueBtnText}>Continue using the app</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            </Modal>
+
+            {/* Notification Banner */}
+            {showNotification && (
+                <TouchableOpacity
+                    style={notificationStyles.banner}
+                    onPress={() => {
+                        setShowNotification(false);
+                        onNavigateToBloodResults?.();
+                    }}
+                    activeOpacity={0.9}
+                >
+                    <View style={notificationStyles.iconContainer}>
+                        <CheckCircle2 size={24} color={BLUE} />
+                    </View>
+                    <View style={notificationStyles.textContainer}>
+                        <Text style={notificationStyles.title}>Analysis Complete! 🎉</Text>
+                        <Text style={notificationStyles.body}>Your blood test report has been successfully analyzed.</Text>
+                    </View>
+                    <TouchableOpacity
+                        onPress={(e) => {
+                            e.stopPropagation();
+                            setShowNotification(false);
+                        }}
+                        style={notificationStyles.closeBtn}
+                    >
+                        <Text style={notificationStyles.closeText}>×</Text>
+                    </TouchableOpacity>
+                </TouchableOpacity>
+            )}
         </View>
     );
 }
@@ -626,57 +730,190 @@ const modalStyles = StyleSheet.create({
         justifyContent: 'flex-end',
     },
     content: {
-        backgroundColor: WHITE,
-        borderTopLeftRadius: 30,
-        borderTopRightRadius: 30,
-        paddingTop: 30,
+        backgroundColor: '#F7F7F7', // Slightly off-white/grey background
+        borderTopLeftRadius: 0, // No radius as per image
+        borderTopRightRadius: 0,
+        paddingTop: 40,
         paddingHorizontal: 20,
-        paddingBottom: 50,
+        paddingBottom: 110, // Adjust for bottom nav
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: '600',
+        color: TEXT_DARK,
+        textAlign: 'center',
+        marginBottom: 40,
+        lineHeight: 28,
+        paddingHorizontal: 40,
+    },
+    cardsContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '100%',
+        gap: 12,
+    },
+    optionCard: {
+        flex: 1,
+        backgroundColor: WHITE,
+        borderRadius: 12,
+        paddingVertical: 25,
         alignItems: 'center',
+        justifyContent: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+        elevation: 2,
+    },
+    iconCircle: {
+        width: 54,
+        height: 54,
+        borderRadius: 27,
+        backgroundColor: '#F5F9FF',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 12,
+    },
+    optionText: {
+        fontSize: 15,
+        fontWeight: '500',
+        color: '#444',
+    }
+});
+
+const analysisStyles = StyleSheet.create({
+    backdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.4)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 30,
+    },
+    dialog: {
+        width: '100%',
+        backgroundColor: WHITE,
+        borderRadius: 24,
+        paddingVertical: 40,
+        paddingHorizontal: 20,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.1,
+        shadowRadius: 20,
+        elevation: 10,
+    },
+    progressContainer: {
+        marginBottom: 30,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    outerCircle: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: '#F0F0F0',
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'relative',
+    },
+    progressStroke: {
+        position: 'absolute',
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        borderWidth: 6,
+        borderColor: 'transparent',
+        borderTopColor: BLUE,
+        borderRightColor: BLUE,
+        transform: [{ rotate: '45deg' }],
+    },
+    innerCircle: {
+        width: 80,
+        height: 80,
+        borderRadius: 40,
+        backgroundColor: WHITE,
+        justifyContent: 'center',
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 10,
+        elevation: 2,
     },
     title: {
         fontSize: 20,
         fontWeight: '700',
         color: TEXT_DARK,
+        marginBottom: 8,
         textAlign: 'center',
-        marginBottom: 30,
-        lineHeight: 28,
-        paddingHorizontal: 20,
     },
-    optionsRow: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
+    subtitle: {
+        fontSize: 15,
+        color: TEXT_MUTED,
+        marginBottom: 35,
+        textAlign: 'center',
+    },
+    continueBtn: {
         width: '100%',
-        gap: 15,
+        backgroundColor: BLUE,
+        paddingVertical: 16,
+        borderRadius: 14,
+        alignItems: 'center',
+        shadowColor: BLUE,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.2,
+        shadowRadius: 10,
+        elevation: 5,
     },
-    optionCard: {
-        flex: 1,
+    continueBtnText: {
+        color: WHITE,
+        fontSize: 16,
+        fontWeight: '700',
+    }
+});
+
+const notificationStyles = StyleSheet.create({
+    banner: {
+        position: 'absolute',
+        top: 50,
+        left: 20,
+        right: 20,
         backgroundColor: WHITE,
-        borderRadius: 15,
-        padding: 15,
+        borderRadius: 16,
+        padding: 16,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: '#eee',
-        // Minimal shadow for cleaner look
         shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 5,
-        elevation: 2,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 10,
+        elevation: 10,
+        borderLeftWidth: 4,
+        borderLeftColor: BLUE,
+        zIndex: 9999,
     },
-    iconCircle: {
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: '#F5F9FF',
-        justifyContent: 'center',
-        alignItems: 'center',
-        marginBottom: 10,
+    iconContainer: {
+        marginRight: 12,
     },
-    optionText: {
-        fontSize: 14,
-        fontWeight: '600',
-        color: '#555',
+    textContainer: {
+        flex: 1,
+    },
+    title: {
+        fontSize: 16,
+        fontWeight: '700',
+        color: TEXT_DARK,
+        marginBottom: 2,
+    },
+    body: {
+        fontSize: 13,
+        color: TEXT_MUTED,
+    },
+    closeBtn: {
+        padding: 4,
+    },
+    closeText: {
+        fontSize: 24,
+        color: TEXT_MUTED,
+        marginTop: -4,
     }
 });
